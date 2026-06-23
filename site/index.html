@@ -11,7 +11,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
-    <link rel="stylesheet" href="./styles.css?v=20260615-8" />
+    <link rel="stylesheet" href="./styles.css?v=20260617-clean" />
   </head>
   <body>
     <canvas id="engineCanvas" aria-hidden="true"></canvas>
@@ -26,8 +26,7 @@
       </nav>
     </header>
     <a class="brand-corner nav-logo" href="#home" data-nav-page="home" aria-label="腾旗科技首页" data-reveal>
-      <span>TQ</span>
-      <b>腾旗科技</b>
+      <img src="./assets/tengqi-logo.jpeg" alt="湛江腾旗科技有限公司" />
     </a>
 
     <main>
@@ -106,9 +105,6 @@
                       <span>持续监控、效果复盘、版本优化，保障业务稳定运行。</span>
                     </article>
                   </div>
-                  <div class="company-sign">
-                    <img src="./assets/company-sign.png" alt="湛江腾旗科技有限公司标识照片" />
-                  </div>
                 </div>
               </div>
             </section>
@@ -119,12 +115,6 @@
               <div><span></span><b>复盘报告</b></div>
             </div>
 
-            <div class="dock" aria-hidden="true">
-              <span>⌘</span>
-              <span>◎</span>
-              <span>◒</span>
-              <span>›_</span>
-            </div>
           </div>
         </div>
       </section>
@@ -147,10 +137,22 @@
             <button class="why-center" type="button" data-why="core">
               <span>WHY NOW</span>
             </button>
-            <button class="why-node why-n1" type="button" data-why="scene">场景散</button>
-            <button class="why-node why-n2" type="button" data-why="workflow">流程旧</button>
-            <button class="why-node why-n3" type="button" data-why="data">数据难</button>
-            <button class="why-node why-n4" type="button" data-why="ops">运营弱</button>
+            <button class="why-node why-n1" type="button" data-why="scene">
+              <strong>场景散</strong>
+              <small>想做的场景很多，优先级不清，试点容易变散。</small>
+            </button>
+            <button class="why-node why-n2" type="button" data-why="workflow">
+              <strong>流程旧</strong>
+              <small>工具能用，但还没有进入企业流程。</small>
+            </button>
+            <button class="why-node why-n3" type="button" data-why="data">
+              <strong>数据难</strong>
+              <small>数据权限、知识库和系统边界没有理顺。</small>
+            </button>
+            <button class="why-node why-n4" type="button" data-why="ops">
+              <strong>运营弱</strong>
+              <small>上线后缺少持续调优和业务复盘。</small>
+            </button>
           </div>
         </div>
       </section>
@@ -163,8 +165,58 @@
             <span>而是 AI 业务系统</span>
           </h2>
           <p>把 AI 从想法和工具推进到真实岗位、真实流程、真实指标里，让团队敢用、会用、持续用。</p>
+
+          <article class="business-detail" id="businessDetail">
+            <span id="businessKicker">需求诊断</span>
+            <h3 id="businessTitle">找到真正值得 AI 化的高频流程</h3>
+            <p id="businessText">先判断哪些流程有重复性、数据基础和可验收指标，避免把 AI 做成一次性演示。</p>
+          </article>
         </div>
         <div class="business-wheel" data-reveal aria-label="腾旗 AI 业务落地飞轮">
+          <div class="business-net-bg" aria-hidden="true"></div>
+          <svg class="business-links" viewBox="0 0 640 560" aria-hidden="true" focusable="false">
+            <defs>
+              <filter id="businessLineGlow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+              <path id="bizPathDiagnosis" d="M320 198 L320 124" />
+              <path id="bizPathSolution" d="M402 280 L494 280" />
+              <path id="bizPathDelivery" d="M320 362 L320 436" />
+              <path id="bizPathOps" d="M238 280 L146 280" />
+            </defs>
+            <g class="business-line-grid">
+              <use class="business-line line-diagnosis" href="#bizPathDiagnosis" />
+              <use class="business-line line-solution" href="#bizPathSolution" />
+              <use class="business-line line-delivery" href="#bizPathDelivery" />
+              <use class="business-line line-ops" href="#bizPathOps" />
+            </g>
+            <g class="business-flow">
+              <circle class="business-particle particle-diagnosis" r="4">
+                <animateMotion dur="3.4s" repeatCount="indefinite">
+                  <mpath href="#bizPathDiagnosis" />
+                </animateMotion>
+              </circle>
+              <circle class="business-particle particle-solution" r="4">
+                <animateMotion dur="3.8s" begin="0.35s" repeatCount="indefinite">
+                  <mpath href="#bizPathSolution" />
+                </animateMotion>
+              </circle>
+              <circle class="business-particle particle-delivery" r="4">
+                <animateMotion dur="3.6s" begin="0.7s" repeatCount="indefinite">
+                  <mpath href="#bizPathDelivery" />
+                </animateMotion>
+              </circle>
+              <circle class="business-particle particle-ops" r="4">
+                <animateMotion dur="4s" begin="1.05s" repeatCount="indefinite">
+                  <mpath href="#bizPathOps" />
+                </animateMotion>
+              </circle>
+            </g>
+          </svg>
           <button class="business-core" type="button" data-business="value">
             <span>业务系统</span>
           </button>
@@ -172,11 +224,6 @@
           <button class="business-node business-n2" type="button" data-business="solution">方案设计</button>
           <button class="business-node business-n3" type="button" data-business="delivery">系统交付</button>
           <button class="business-node business-n4" type="button" data-business="ops">运维优化</button>
-          <article class="business-detail" id="businessDetail">
-            <span id="businessKicker">需求诊断</span>
-            <h3 id="businessTitle">找到真正值得 AI 化的高频流程</h3>
-            <p id="businessText">先判断哪些流程有重复性、数据基础和可验收指标，避免把 AI 做成一次性演示。</p>
-          </article>
         </div>
       </section>
 
@@ -255,9 +302,10 @@
               <span>案例一</span>
               <h3>跨境电商素材生成平台</h3>
               <div class="case-metrics">
-                <b>500 元 → 20 元</b>
-                <b>人效提升 15 倍</b>
-                <b>1-2 天 → 30 分钟</b>
+                <span>案例效果</span>
+                <b><strong>500 元 → 20 元</strong><em>电商单视频成本从 500 元降低至 20 元</em></b>
+                <b><strong>15 倍</strong><em>素材生产人效提升 15 倍，支持批量测试卖点</em></b>
+                <b><strong>1-2 天 → 30 分钟</strong><em>单视频制作周期从 1-2 天缩短至 30 分钟</em></b>
               </div>
               <details>
                 <summary>查看困境 方案 效果</summary>
@@ -280,9 +328,10 @@
               <span>案例二</span>
               <h3>广告设计公司 AI 智能化改造</h3>
               <div class="case-metrics">
-                <b>4 小时 → 30 分钟</b>
-                <b>沟通周期缩短 50%+</b>
-                <b>线索响应 10 分钟内</b>
+                <span>案例效果</span>
+                <b><strong>4 小时 → 30 分钟</strong><em>广告视频初稿制作周期从 4 小时缩短至 30 分钟</em></b>
+                <b><strong>50%+</strong><em>客户沟通与方案确认周期缩短 50% 以上</em></b>
+                <b><strong>10 分钟内</strong><em>客户线索响应从人工排队缩短至 10 分钟内</em></b>
               </div>
               <details>
                 <summary>查看困境 方案 效果</summary>
@@ -298,6 +347,7 @@
             </div>
           </article>
         </section>
+
       </section>
 
       <section class="advantages-section" data-page-section="products" hidden>
@@ -375,8 +425,8 @@
           </div>
 
           <div class="wechat-card qr-card">
-            <div class="enterprise-qr" aria-label="企业微信二维码位置">
-              <span>企业微信二维码</span>
+            <div class="enterprise-qr" aria-label="企业微信二维码">
+              <img src="./assets/wechat-relay-qr.jpg" alt="Relay 微信二维码" />
             </div>
             <span>添加企业微信，进行初步沟通</span>
           </div>
@@ -389,6 +439,6 @@
       <span>需求诊断 · 方案设计 · 系统部署 · 持续运维</span>
     </footer>
 
-    <script src="./app.js?v=20260615-8"></script>
+    <script src="./app.js?v=20260617-clean"></script>
   </body>
 </html>

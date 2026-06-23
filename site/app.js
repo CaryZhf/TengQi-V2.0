@@ -43,6 +43,7 @@ const hashToPage = {
 function showPage(page, targetId = page, replace = false) {
   const pageChanged = activePage !== page;
   activePage = page;
+  document.body.dataset.activePage = page;
 
   pageSections.forEach((section) => {
     section.hidden = section.dataset.pageSection !== page;
@@ -154,7 +155,8 @@ function renderProfile(key) {
   document.getElementById("profileGrid").innerHTML = data.items
     .map(([title, text]) => `<article><strong>${title}</strong><span>${text}</span></article>`)
     .join("");
-  document.querySelector(".company-sign").hidden = !data.showSign;
+  const companySign = document.querySelector(".company-sign");
+  if (companySign) companySign.hidden = !data.showSign;
   document.querySelectorAll("[data-profile-tab]").forEach((button) => {
     button.classList.toggle("selected", button.dataset.profileTab === key);
   });
@@ -174,20 +176,97 @@ const whyData = {
   ops: ["运营弱", "上线不是终点 持续维护才有效", "提示词、知识库、业务规则和使用反馈都需要持续优化，这也是很多项目从 Demo 到落地断开的地方。"],
 };
 
-function showWhy(key) {
-  const data = whyData[key] || whyData.core;
+let selectedWhy = "";
+
+const whyCardMotionData = {
+  scene: ["场景散", "想做的场景很多 最先做哪个不清楚", "客服、销售、内容、知识库都可能提效，但如果没有优先级判断，试点会变多，结果会变散。"],
+  workflow: ["流程旧", "员工会用工具 公司流程没有改变", "AI 停留在个人试用层面，无法进入需求、任务、验收和复盘流程，就很难形成组织生产力。"],
+  data: ["数据难", "资料权限与安全边界没有理顺", "企业知识散落在文档、群聊和系统中，数据不敢放、不会管，AI 的可用效果自然上不来。"],
+  ops: ["运营弱", "上线不是终点 持续维护才有效", "提示词、知识库、业务规则和使用反馈都需要持续优化，这也是很多项目从 Demo 到落地断开的地方。"],
+};
+
+function ensureWhyFlyCard() {
+  let card = document.querySelector(".why-fly-card");
+  if (card) return card;
+  card = document.createElement("article");
+  card.className = "why-fly-card";
+  card.setAttribute("aria-hidden", "true");
+  card.innerHTML = "<span></span><h3></h3><p></p>";
+  document.querySelector(".why-shell")?.append(card);
+  return card;
+}
+
+function animateWhyCard(key, source) {
+  const data = whyCardMotionData[key];
+  const shell = document.querySelector(".why-shell");
+  const detail = document.getElementById("whyDetail");
+  if (!data || !shell || !detail || !source) return;
+
+  const card = ensureWhyFlyCard();
+  card.querySelector("span").textContent = data[0];
+  card.querySelector("h3").textContent = data[1];
+  card.querySelector("p").textContent = data[2];
+
+  const shellRect = shell.getBoundingClientRect();
+  const detailRect = detail.getBoundingClientRect();
+  const sourceRect = source.getBoundingClientRect();
+  const finalLeft = Math.max(18, detailRect.left - shellRect.left + 28);
+  const finalTop = Math.max(18, detailRect.top - shellRect.top + 22);
+  const fromX = sourceRect.left - shellRect.left - finalLeft;
+  const fromY = sourceRect.top - shellRect.top - finalTop;
+
+  card.style.left = `${finalLeft}px`;
+  card.style.top = `${finalTop}px`;
+  card.style.setProperty("--from-x", `${fromX}px`);
+  card.style.setProperty("--from-y", `${fromY}px`);
+  card.classList.remove("is-visible");
+  void card.offsetWidth;
+  card.classList.add("is-visible");
+}
+
+function showWhy(key, highlight = true) {
+  const readableWhyData = {
+    core: ["WHY NOW", "企业想用 AI 为什么落不了地", "企业真正需要的不是一堆工具账号，而是清晰入口、可调用资料、可验收结果和持续运营。"],
+    scene: ["场景散", "想做的场景很多 最先做哪个不清楚", "客服、销售、内容、知识库都可能提效，但如果没有优先级判断，试点会变多，结果会变散。"],
+    workflow: ["流程旧", "员工会用工具 公司流程没有改变", "AI 停留在个人试用层面，无法进入需求、任务、验收和复盘流程，就很难形成组织生产力。"],
+    data: ["数据难", "资料权限与安全边界没有理顺", "企业知识散落在文档、群聊和系统中，数据不敢放、不会管，AI 的可用效果自然上不来。"],
+    ops: ["运营弱", "上线不是终点 持续维护才有效", "提示词、知识库、业务规则和使用反馈都需要持续优化，这也是很多项目从 Demo 到落地断开的地方。"],
+  };
+  const cleanWhyData = {
+    core: ["WHY NOW", "企业想用 AI 为什么落不了地", "企业真正需要的不是一堆工具账号，而是清晰入口、可调用资料、可验收结果和持续运营。"],
+    scene: ["场景散", "想做的场景很多 最先做哪个不清楚", "客服、销售、内容、知识库都可能提效，但如果没有优先级判断，试点会变多，结果会变散。"],
+    workflow: ["流程旧", "员工会用工具 公司流程没有改变", "AI 停留在个人试用层面，无法进入需求、任务、验收和复盘流程，就很难形成组织生产力。"],
+    data: ["数据难", "资料权限与安全边界没有理顺", "企业知识散落在文档、群聊和系统中，数据不敢放、不会管，AI 的可用效果自然上不来。"],
+    ops: ["运营弱", "上线不是终点 持续维护才有效", "提示词、知识库、业务规则和使用反馈都需要持续优化，这也是很多项目从 Demo 到落地断开的地方。"],
+  };
+  const data = cleanWhyData[key] || cleanWhyData.scene || readableWhyData[key] || whyData[key] || whyData.core;
   document.getElementById("whyKicker").textContent = data[0];
   document.getElementById("whyTitle").textContent = data[1];
   document.getElementById("whyText").textContent = data[2];
-  document.getElementById("whyDetail").hidden = false;
+  const whyDetail = document.getElementById("whyDetail");
+  whyDetail.hidden = false;
+  whyDetail.classList.remove("is-changing");
+  void whyDetail.offsetWidth;
+  whyDetail.classList.add("is-changing");
   document.querySelectorAll("[data-why]").forEach((button) => {
-    button.classList.toggle("active", button.dataset.why === key);
+    button.classList.toggle("active", highlight && button.dataset.why === key);
   });
 }
 
 document.querySelectorAll("[data-why]").forEach((button) => {
-  button.addEventListener("click", () => showWhy(button.dataset.why));
+  button.addEventListener("click", () => {
+    selectedWhy = button.dataset.why;
+    showWhy(selectedWhy);
+    animateWhyCard(selectedWhy, button);
+  });
+  button.addEventListener("focus", () => {
+    selectedWhy = button.dataset.why;
+    showWhy(selectedWhy);
+    animateWhyCard(selectedWhy, button);
+  });
 });
+
+showWhy("scene", false);
 
 const businessData = {
   value: ["腾旗价值", "让企业少走试错路", "用需求诊断、方案设计、系统交付和运维优化，把 AI 变成看得见的降本增效。"],
@@ -197,42 +276,77 @@ const businessData = {
   ops: ["运维优化", "持续复盘数据、话术、流程和使用效果", "上线后持续跟踪效果、成本、用量与反馈，让 AI 系统不断贴近真实业务。"],
 };
 
-function showBusiness(key) {
+function showBusiness(key, source = "hover") {
   const data = businessData[key] || businessData.diagnosis;
   const detail = document.getElementById("businessDetail");
+  const wheel = document.querySelector(".business-wheel");
   document.getElementById("businessKicker").textContent = data[0];
   document.getElementById("businessTitle").textContent = data[1];
   document.getElementById("businessText").textContent = data[2];
   detail?.classList.add("is-visible");
+  wheel?.setAttribute("data-active-business", key);
   document.querySelectorAll("[data-business]").forEach((button) => {
     button.classList.toggle("active", button.dataset.business === key);
   });
+  if (source === "click") {
+    wheel?.classList.remove("business-clicked");
+    void wheel?.offsetWidth;
+    wheel?.classList.add("business-clicked");
+  }
 }
 
 document.querySelectorAll("[data-business]").forEach((button) => {
-  button.addEventListener("click", () => showBusiness(button.dataset.business));
-  button.addEventListener("mouseenter", () => showBusiness(button.dataset.business));
+  button.addEventListener("click", () => showBusiness(button.dataset.business, "click"));
+  button.addEventListener("mouseenter", () => showBusiness(button.dataset.business, "hover"));
 });
 
 function showServicePanel(key) {
   document.querySelectorAll("[data-service-tab]").forEach((button) => {
     button.classList.toggle("active", button.dataset.serviceTab === key);
   });
+  document.querySelectorAll(".service-panel .scope-card.active").forEach((card) => {
+    card.classList.remove("active");
+  });
   document.querySelectorAll("[data-service-panel]").forEach((panel) => {
     panel.hidden = panel.dataset.servicePanel !== key;
   });
+  const activeTab = document.querySelector(`[data-service-tab="${key}"]`);
+  document.querySelector(".service-os")?.setAttribute("data-active-label", activeTab?.textContent.trim() || "");
 }
 
 document.querySelectorAll("[data-service-tab]").forEach((button) => {
   button.addEventListener("click", () => showServicePanel(button.dataset.serviceTab));
 });
 
+function ensureServiceDetail(panel) {
+  if (!panel) return null;
+  let detail = panel.querySelector(".service-detail-card");
+  if (!detail) {
+    detail = document.createElement("aside");
+    detail.className = "service-detail-card";
+    detail.innerHTML = "<span></span><h3></h3><p></p>";
+    panel.prepend(detail);
+  }
+  return detail;
+}
+
+function activateServiceCard(card) {
+  if (!card) return;
+  const panel = card.closest("[data-service-panel]");
+  const detail = ensureServiceDetail(panel);
+  panel?.querySelectorAll(".scope-card").forEach((item) => item.classList.remove("active"));
+  card.classList.add("active");
+  if (!detail) return;
+  detail.querySelector("span").textContent = card.querySelector("i")?.textContent || "";
+  detail.querySelector("h3").textContent = card.querySelector("strong")?.textContent || "";
+  detail.querySelector("p").textContent = card.querySelector("p")?.textContent || "";
+}
+
 document.querySelectorAll(".scope-card").forEach((card) => {
-  card.addEventListener("click", () => {
-    const panel = card.closest("[data-service-panel]");
-    panel?.querySelectorAll(".scope-card").forEach((item) => item.classList.remove("active"));
-    card.classList.add("active");
-  });
+  card.addEventListener("mouseenter", () => activateServiceCard(card));
+  card.addEventListener("mouseleave", () => card.classList.remove("active"));
+  card.addEventListener("focus", () => activateServiceCard(card));
+  card.addEventListener("blur", () => card.classList.remove("active"));
 });
 
 showServicePanel("scope");
@@ -247,6 +361,7 @@ const dragState = {
 };
 
 function updatePointerVisuals(event) {
+  if (document.body.dataset.activePage === "products") return;
   const nx = event.clientX / window.innerWidth - 0.5;
   const ny = event.clientY / window.innerHeight - 0.5;
   if (dragState.active) {
@@ -261,7 +376,20 @@ function updatePointerVisuals(event) {
   document.body.classList.add("pointer-active");
 }
 
-window.addEventListener("pointermove", updatePointerVisuals, { passive: true });
+if (window.matchMedia("(pointer: fine) and (min-width: 900px)").matches) {
+  let pointerFrame = 0;
+  window.addEventListener(
+    "pointermove",
+    (event) => {
+      if (pointerFrame) return;
+      pointerFrame = requestAnimationFrame(() => {
+        pointerFrame = 0;
+        updatePointerVisuals(event);
+      });
+    },
+    { passive: true }
+  );
+}
 
 window.addEventListener("pointerdown", (event) => {
   dragState.active = true;
@@ -321,21 +449,6 @@ window.TengqiSite = {
   showServicePanel,
 };
 
-const tiltTargets = document.querySelectorAll(
-  ".monitor-shell, .finder-window, .service-grid article, .advantage-panel article, .process-panel article, .case-showcase, .qr-card, .business-node, .business-core"
-);
-tiltTargets.forEach((target) => {
-  target.addEventListener("pointermove", (event) => {
-    const rect = target.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width - 0.5;
-    const y = (event.clientY - rect.top) / rect.height - 0.5;
-    target.style.transform = `perspective(1200px) rotateX(${y * -2.2}deg) rotateY(${x * 2.8}deg) translateY(-1px)`;
-  });
-  target.addEventListener("pointerleave", () => {
-    target.style.transform = "";
-  });
-});
-
 const canvas = document.getElementById("engineCanvas");
 const ctx = canvas.getContext("2d");
 const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -380,10 +493,10 @@ function drawSoftEngine() {
   ctx.globalAlpha = 1 - heroProgress * 0.15;
 
   const glow = ctx.createRadialGradient(cx, cy, base * 0.1, cx, cy, base * 1.25);
-  glow.addColorStop(0, "rgba(255,255,255,0.76)");
-  glow.addColorStop(0.32, dragEnergy ? "rgba(16,163,127,0.18)" : "rgba(118,114,104,0.12)");
-  glow.addColorStop(0.42, "rgba(118,114,104,0.12)");
-  glow.addColorStop(1, "rgba(118,114,104,0)");
+  glow.addColorStop(0, "rgba(96, 165, 250, 0.42)");
+  glow.addColorStop(0.32, dragEnergy ? "rgba(34, 211, 238, 0.24)" : "rgba(59, 130, 246, 0.14)");
+  glow.addColorStop(0.42, "rgba(168, 85, 247, 0.1)");
+  glow.addColorStop(1, "rgba(10, 15, 28, 0)");
   ctx.fillStyle = glow;
   ctx.beginPath();
   ctx.arc(cx, cy, base * 1.25 * energy, 0, Math.PI * 2);
@@ -394,9 +507,9 @@ function drawSoftEngine() {
     const rotation = phase * 0.55;
     const r = base * (0.72 + layer * 0.05) * energy;
     const gradient = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-    gradient.addColorStop(0, `rgba(132, 126, 112, ${0.12 - layer * 0.012 + dragEnergy * 0.02})`);
-    gradient.addColorStop(0.45, `rgba(16, 163, 127, ${0.08 - layer * 0.008 + dragEnergy * 0.035})`);
-    gradient.addColorStop(1, `rgba(17, 17, 17, ${0.07 - layer * 0.008})`);
+    gradient.addColorStop(0, `rgba(96, 165, 250, ${0.14 - layer * 0.012 + dragEnergy * 0.02})`);
+    gradient.addColorStop(0.45, `rgba(34, 211, 238, ${0.12 - layer * 0.008 + dragEnergy * 0.04})`);
+    gradient.addColorStop(1, `rgba(168, 85, 247, ${0.1 - layer * 0.008})`);
 
     ctx.fillStyle = gradient;
     ctx.beginPath();
@@ -415,7 +528,7 @@ function drawSoftEngine() {
     ctx.closePath();
     ctx.fill();
 
-    ctx.strokeStyle = `rgba(17, 17, 17, ${0.06 - layer * 0.01})`;
+    ctx.strokeStyle = `rgba(147, 197, 253, ${0.08 - layer * 0.01})`;
     ctx.lineWidth = 1;
     ctx.stroke();
   }
@@ -423,7 +536,7 @@ function drawSoftEngine() {
   ctx.globalCompositeOperation = "screen";
   for (let band = 0; band < 3; band += 1) {
     const phase = time * (0.01 + band * 0.002) + band * 1.3;
-    ctx.strokeStyle = band === 1 ? `rgba(16,163,127,${0.13 + dragEnergy * 0.1})` : `rgba(17,17,17,${0.1 + dragEnergy * 0.04})`;
+    ctx.strokeStyle = band === 1 ? `rgba(34, 211, 238, ${0.18 + dragEnergy * 0.12})` : `rgba(147, 197, 253, ${0.12 + dragEnergy * 0.05})`;
     ctx.lineWidth = 12 - band * 2 + dragEnergy * 2;
     ctx.beginPath();
     for (let i = 0; i <= 160; i += 1) {
@@ -445,18 +558,18 @@ function drawSoftEngine() {
     const y = cy + Math.sin(a) * particle.radius * 0.54 * energy;
     const alpha = 0.16 + Math.sin(time * 0.025 + particle.phase) * 0.08 + dragEnergy * 0.08;
     particleCoords.push({ x, y, alpha });
-    ctx.fillStyle = `rgba(17,17,17,${alpha * 0.55})`;
+    ctx.fillStyle = `rgba(191, 219, 254, ${alpha * 0.8})`;
     ctx.beginPath();
     ctx.arc(x, y, particle.size, 0, Math.PI * 2);
     ctx.fill();
   });
 
-  ctx.globalCompositeOperation = "multiply";
+  ctx.globalCompositeOperation = "screen";
   ctx.lineWidth = 1;
   for (let index = 0; index < particleCoords.length; index += 2) {
     const current = particleCoords[index];
     const next = particleCoords[(index + 7) % particleCoords.length];
-    ctx.strokeStyle = `rgba(16, 163, 127, ${0.035 + dragEnergy * 0.055})`;
+    ctx.strokeStyle = `rgba(34, 211, 238, ${0.055 + dragEnergy * 0.075})`;
     ctx.beginPath();
     ctx.moveTo(current.x, current.y);
     ctx.lineTo(next.x, next.y);
@@ -478,19 +591,6 @@ function drawSoftEngine() {
   ctx.restore();
 }
 
-function animate() {
-  time += 1;
-  pointer.x += (pointer.tx - pointer.x) * 0.055;
-  pointer.y += (pointer.ty - pointer.y) * 0.055;
-  drawSoftEngine();
-  requestAnimationFrame(animate);
-}
-
-window.addEventListener("pointermove", (event) => {
-  pointer.tx = (event.clientX / window.innerWidth - 0.5) * 2;
-  pointer.ty = (event.clientY / window.innerHeight - 0.5) * 2;
-});
-
 window.addEventListener("pointerleave", () => {
   pointer.tx = 0;
   pointer.ty = 0;
@@ -505,10 +605,5 @@ window.addEventListener("pointerleave", () => {
 
 window.addEventListener("resize", resizeCanvas);
 
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 resizeCanvas();
-if (reduceMotion.matches) {
-  drawSoftEngine();
-} else {
-  animate();
-}
+drawSoftEngine();
